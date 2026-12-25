@@ -263,6 +263,29 @@ Server responds:
 
 
 
+#### Agent runner: Design concepts
+
+| Concept | Meaning |
+|---|---|
+| Dataclass | A Python class that simplifies structured data storage. |
+| Decision | Represents a decision made in a single agent iteration. |
+| AgentResult | Represents the final output and execution statistics of an agent run. |
+| Immutability | Prevents accidental modification of recorded data. |
+| Policy | Defines the interface for the agent's decision-making function. |
+| Dependency injection | Providing dependencies externally rather than constructing them internally. |
+| History | Previous iteration results, passed to the policy as an immutable tuple. |
+| Bounded execution | Limiting the number of iterations to prevent indefinite execution. |
+| Custom exception | Identifying and handling a specific failure, such as exceeding the turn limit. |
+
+> **Takeaway:** The policy makes decisions, while the runner coordinates
+> execution. This separation allows us to replace the decision-making
+> implementation without modifying the execution loop.
+
+**Important:** A turn limit restricts the number of iterations, not the
+execution time. The number of turns is useful for observability and
+performance analysis but does not directly indicate response quality.
+
+
 ### Unit 2: Installable package and CLI
 
 **pyproject.toml** defines project metadata, dependencies, build configuration, and executable commands. The src/ layout prevents accidental imports from the repository root.
