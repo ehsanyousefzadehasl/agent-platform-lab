@@ -36,3 +36,12 @@ def test_runner_enforces_turn_limit() -> None:
     # pytest.raises() expects a particular exception. If that exception is not raised, the test fails.
     with pytest.raises(MaxTurnsExceeded):
         runner.run("inspect the repository")
+
+
+# The test should verify that constructing an AgentRunner with max_turns=0 raises ValueError.
+def test_runner_rejects_invalid_turn_limit() -> None:
+    def policy(task: str, history: tuple[str, ...]) -> Decision:
+        return Decision("Still working")
+
+    with pytest.raises(ValueError, match="max_turns must be at least 1"):
+        AgentRunner(policy, max_turns=0)
