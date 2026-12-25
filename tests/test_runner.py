@@ -4,6 +4,7 @@ from agent_platform.runner import (
     AgentRunner,
     Decision,
     MaxTurnsExceeded,
+    ToolCall,
 )
 
 
@@ -45,3 +46,44 @@ def test_runner_rejects_invalid_turn_limit() -> None:
 
     with pytest.raises(ValueError, match="max_turns must be at least 1"):
         AgentRunner(policy, max_turns=0)
+
+
+# This tests the interaction between our runner, policy and executor without requiring an actual LLM or MCP server.
+def test_runner_executes_tool() -> None:
+
+    tool_call = ToolCall(
+        name="read_file",
+        arguments={"path": "README.md"}
+    )
+
+    def policy(task: str, history: tuple[str, ...]) -> Decision:
+        if not history:
+            return Decision("Inspect file", tool_call=tool_call)
+
+        return Decision(history[-1], is_final=True)
+
+    def executor(call: ToolCall) -> str:
+        # This assertion below verifies that the runner passes the correct tool name and arguments to the executor.
+        assert call == tool_call
+        return "Found three TODOs"
+
+    result = AgentRunner(
+        policy=policy,
+        tool_executor=executor
+    ).run("Find TODOs")
+
+    assert result.output == "Found three TODOs"
+    assert result.turns == 2
+
+
+# Test missing tool executor
+def test_runner_rejects_tool_call_without_executor() -> None:
+
+    def policy(task: str, history: tuple[str, ...]) -> Decision:
+        return Decision(
+            content="Inspect file",
+            tool_call=ToolCall("read_file", {"path": "README.md"})
+        )
+
+    with pytest.raises(RuntimeError, match="No tool executor configured"):
+        AgentRunner(policy=policy).run("Find TODOs")
