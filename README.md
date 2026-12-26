@@ -334,3 +334,26 @@ It provides reproducible dependencies, stable imports, testable modules, and a d
 
 An agent repeatedly asks a model for the next action until it produces a final answer. A turn limit prevents infinite or excessively expensive execution.
 
+### Python tips
+
+All of the code is read and commented for making it easier for the human to read and understand it. 
+
+> Reading a code and understanding and confirming the changes to be applied by AI is one of the skills to learn these days and this is what I practice in this repository.
+
+I started this part while being in the middle of implementing tool registery. I keep asking questions about different Python syntax and implementation decisions and enumerate those here.
+
+1. We rejected duplicate tool registerations and raised an exception. The reason is that without check, a second registeration would silently overwrite the first one in the dictionary.
+
+2. `collections` and `collection.abs` difference.
+a. `collections` provides specialized containers such as `deque`, `Counter` and `defaultdict`.
+b. `collections.abc` provides abstract base classes (ABCs) describing interfaces and expected behaviours of objects.
+
+Examples from `collections.abc`:
+- Callable — an object that can be called.
+- Iterable — an object that can be iterated over.
+- Mapping — an object providing a mapping between keys and values.
+We use **Callable** to describe **the interface of tool functions**.
+
+
+3. `**` unpacks the dictionary into keyword arguments, allowing us to call the function with the correct parameters. Remember:  `return function(**call.arguments)`
+
