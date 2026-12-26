@@ -7,6 +7,8 @@ from agent_platform.runner import (
     ToolCall,
 )
 
+from agent_platform.tools import ToolRegistry
+
 
 # This test verifies whether the runner correctly performs multiple iterations and returns the final result.
 def test_runner_returns_final_answer() -> None:
@@ -87,3 +89,31 @@ def test_runner_rejects_tool_call_without_executor() -> None:
 
     with pytest.raises(RuntimeError, match="No tool executor configured"):
         AgentRunner(policy=policy).run("Find TODOs")
+
+
+def test_runner_with_tool_registry() -> None:
+
+    def echo(text: str) -> str:
+        return text
+
+    registry = ToolRegistry()
+    registry.register("echo", echo)
+
+    def policy(task: str, history: tuple[str, ...]) -> Decision:
+        if not history:
+            return Decision(
+                content="Use echo",
+                tool_call=ToolCall("echo", {"text": task})
+            )
+
+        return Decision(history[-1], is_final=True)
+
+    runner = AgentRunner(
+        policy=policy,
+        tool_executor=registry.execute
+    )
+
+    result = runner.run("Hello agent")
+
+    assert result.output == "Hello agent"
+    assert result.turns == 2
