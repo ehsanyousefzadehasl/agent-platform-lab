@@ -334,6 +334,18 @@ It provides reproducible dependencies, stable imports, testable modules, and a d
 
 An agent repeatedly asks a model for the next action until it produces a final answer. A turn limit prevents infinite or excessively expensive execution.
 
+
+### Workspace boundaries
+Let's start with remembering:
+
+> An agent should not be allowed to access arbitrary files on your computer.
+
+A **workspace** is a designated directory within which the agent is permitted to operate.
+
+> A **path traversal** occurs when a supplied path attempts to access files outside the intended directory, for example using ../.
+
+
+
 ### Python tips
 
 All of the code is read and commented for making it easier for the human to read and understand it. 
@@ -365,3 +377,12 @@ We use **Callable** to describe **the interface of tool functions**.
 registry.execute        # Reference to a bound method
 registry.execute(call)  # Execute the method and obtain its result
 ```
+
+6. Two important engineering principles:
+    a. **Least privilege**: Give an agent only the tools and permissions necessary for its task.
+    b. **Separation of concerns**: `RepositoryTools` implements functionality; `ToolRegistry` controls which functionality is exposed.
+
+Different agents can therefore have different tool registries and workspace permissions, configured by the application.
+
+7. **pytest fixture**: A fixture provides resources or setup required by a test. `tmp_path` is a built-in pytest fixture that automatically provides a unique temporary directory for each test function. So, we do not need to create or manage that directory ourselves.
+
