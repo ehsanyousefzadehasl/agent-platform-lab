@@ -357,3 +357,11 @@ We use **Callable** to describe **the interface of tool functions**.
 
 3. `**` unpacks the dictionary into keyword arguments, allowing us to call the function with the correct parameters. Remember:  `return function(**call.arguments)`
 
+4. **Integration test** is a test verifying that multiple components work correctly together, whereas a **unit test** verifies individual components in isolation.
+
+5. There is a distinction between referencing a callable and invoking it. 
+
+```python
+registry.execute        # Reference to a bound method
+registry.execute(call)  # Execute the method and obtain its result
+```
