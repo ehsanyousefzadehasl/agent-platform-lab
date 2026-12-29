@@ -386,3 +386,9 @@ Different agents can therefore have different tool registries and workspace perm
 
 7. **pytest fixture**: A fixture provides resources or setup required by a test. `tmp_path` is a built-in pytest fixture that automatically provides a unique temporary directory for each test function. So, we do not need to create or manage that directory ourselves.
 
+8. Three types of tests:
+    a. **Positive**: The purpose is verifying expected behavior. E.g., 	Directory containing files
+    b. **Negative**: The purpose is verifying rejection of invalid requests. E.g., Accessing outside the workspace
+    c. **Edge Case**: The purpose is verifying unusual or boundary conditions. E.g., Empty directory
+
+9.
